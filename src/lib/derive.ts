@@ -15,7 +15,7 @@ import {
   geographyMatches,
   inRange,
   incidentTotals,
-  isDefaultFilters,
+  isNationalUnfiltered,
   resolvePeriod,
   type Filters,
 } from "./filters";
@@ -621,7 +621,7 @@ export function computeKpis(opts: {
   const currentTotals = incidentTotals(currentRows);
   const priorTotals = incidentTotals(priorRows);
 
-  const useHist = isDefaultFilters(filters);
+  const useHist = isNationalUnfiltered(filters);
   const histHasRows = histKpis.length > 0;
   const incidentsChange = useHist && histHasRows
     ? sumHist(histKpis, "verified_incidents", windows.current) - sumHist(histKpis, "verified_incidents", windows.prior)
@@ -658,7 +658,9 @@ export function computeKpis(opts: {
     mismatch: false,
   };
 
-  if (isDefaultFilters(filters)) {
+  // agg_kpis carries the sheet's 30-day window figures, so the official
+  // comparison and fallback only apply when the period really is Last 30 days.
+  if (filters.period === "30d" && isNationalUnfiltered(filters)) {
     const official = officialKpiMap(aggKpis);
     const keys: [keyof KpiSet, string][] = [
       ["incidents", "verified_incidents"],

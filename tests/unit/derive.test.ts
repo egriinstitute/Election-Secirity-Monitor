@@ -28,15 +28,16 @@ const tabs = loadSampleTabs();
 const rows = (key: keyof typeof tabs): Row[] => tabs[key] ?? [];
 
 describe("sample dataset consistency", () => {
-  it("matches agg_kpis when unfiltered and default filters are active", () => {
+  it("matches agg_kpis when the period is Last 30 days and filters are unfiltered", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const filters = { ...DEFAULT_FILTERS, period: "30d" } as Filters;
     const kpis = computeKpis({
       incidents: rows("incidents"),
       stateAgg: rows("stateAgg"),
       riskHistory: rows("riskHistory"),
       histKpis: rows("histKpis"),
       aggKpis: rows("kpis"),
-      filters: DEFAULT_FILTERS,
+      filters,
       asOf: "2026-12-19",
     });
     expect(kpis.incidents).toEqual({ value: 32, change: -1 });
@@ -59,7 +60,7 @@ describe("sample dataset consistency", () => {
       riskHistory: rows("riskHistory"),
       histKpis: rows("histKpis"),
       aggKpis: official,
-      filters: DEFAULT_FILTERS,
+      filters: { ...DEFAULT_FILTERS, period: "30d" } as Filters,
       asOf: "2026-12-19",
     });
     expect(kpis.official).toBe(true);
@@ -88,7 +89,7 @@ describe("sample dataset consistency", () => {
       (row) =>
         row.state === "Delta" &&
         row.category_group === "Violence" &&
-        String(row.date_lagos) >= "2026-11-20" &&
+        String(row.date_lagos) >= "2026-07-01" &&
         String(row.date_lagos) <= "2026-12-19",
     );
     expect(kpis.incidents.value).toBe(deltaViolence.length);

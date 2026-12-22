@@ -20,7 +20,7 @@ export interface Filters {
 }
 
 export const DEFAULT_FILTERS: Filters = {
-  period: "30d",
+  period: "since",
   from: "",
   to: "",
   geography: { type: "nigeria" },
@@ -65,7 +65,20 @@ export function filtersToParams(filters: Filters): URLSearchParams {
 
 export function isDefaultFilters(filters: Filters): boolean {
   return (
-    filters.period === "30d" &&
+    filters.period === "since" &&
+    filters.geography.type === "nigeria" &&
+    filters.category === "all" &&
+    filters.status === "verified"
+  );
+}
+
+/**
+ * National scope with no category or status narrowing. Used where the sheet's
+ * official aggregates (hist_kpis_daily, and agg_kpis for its 30-day window)
+ * are authoritative regardless of the period selection.
+ */
+export function isNationalUnfiltered(filters: Filters): boolean {
+  return (
     filters.geography.type === "nigeria" &&
     filters.category === "all" &&
     filters.status === "verified"

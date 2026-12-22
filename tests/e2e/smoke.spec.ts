@@ -264,7 +264,7 @@ test.describe("sample-mode smoke tests", () => {
     await open(page, "/overview");
     await expect(page.locator(".kpi-grid")).toBeVisible();
     const baseline = await kpiIncidents(page);
-    expect(baseline).toBe("32");
+    expect(baseline).toBe("120");
 
     const period = page.getByLabel("Period", { exact: true });
     await period.selectOption("7d");

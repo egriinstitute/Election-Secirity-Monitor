@@ -86,7 +86,7 @@ describe("filter URL state", () => {
 
   it("falls back safely for unknown or missing values", () => {
     const filters = parseFilters("?period=year&cat=Alien&status=maybe&state=NotAState&from=nope");
-    expect(filters.period).toBe("30d");
+    expect(filters.period).toBe("since");
     expect(filters.category).toBe("all");
     expect(filters.status).toBe("verified");
     expect(filters.from).toBe("");
@@ -116,7 +116,7 @@ describe("filter URL state", () => {
   it("recognises default filters", () => {
     expect(isDefaultFilters(DEFAULT_FILTERS)).toBe(true);
     expect(isDefaultFilters({ ...DEFAULT_FILTERS, category: "Violence" })).toBe(false);
-    expect(isDefaultFilters({ ...DEFAULT_FILTERS, period: "since" })).toBe(false);
+    expect(isDefaultFilters({ ...DEFAULT_FILTERS, period: "30d" })).toBe(false);
     expect(isDefaultFilters({ ...DEFAULT_FILTERS, status: "confirmed" })).toBe(false);
   });
 });
@@ -154,11 +154,15 @@ describe("period windows", () => {
 
 describe("incident and headline filtering", () => {
   it("filters by inclusive period, geography, category and status choice", () => {
-    const base = filterIncidents(rows, DEFAULT_FILTERS, "2026-12-19");
+    const base = filterIncidents(rows, { ...DEFAULT_FILTERS, period: "30d" }, "2026-12-19");
     expect(base.map((row) => row.incident_id)).toEqual(["A", "B", "D", "E"]);
     expect(incidentTotals(base)).toEqual({ incidents: 4, deaths: 4, injuries: 3, states: 3 });
 
-    const confirmed = filterIncidents(rows, { ...DEFAULT_FILTERS, status: "confirmed" }, "2026-12-19");
+    const confirmed = filterIncidents(
+      rows,
+      { ...DEFAULT_FILTERS, period: "30d", status: "confirmed" },
+      "2026-12-19",
+    );
     expect(confirmed.map((row) => row.incident_id)).toEqual(["A", "D"]);
 
     const deltaViolence = filterIncidents(
@@ -207,11 +211,15 @@ describe("incident and headline filtering", () => {
       { outlet: "C", published_date: "2026-12-12", state: "", title: "National" },
       { outlet: "D", published_date: "2026-11-01", state: "Delta", title: "Old" },
     ];
-    const national = filterHeadlines(headlines, DEFAULT_FILTERS, "2026-12-19");
+    const national = filterHeadlines(
+      headlines,
+      { ...DEFAULT_FILTERS, period: "30d" },
+      "2026-12-19",
+    );
     expect(national.map((row) => row.title)).toEqual(["One", "Two", "National"]);
     const delta = filterHeadlines(
       headlines,
-      { ...DEFAULT_FILTERS, geography: { type: "state", value: "Delta" } },
+      { ...DEFAULT_FILTERS, period: "30d", geography: { type: "state", value: "Delta" } },
       "2026-12-19",
     );
     expect(delta.map((row) => row.title)).toEqual(["One"]);
