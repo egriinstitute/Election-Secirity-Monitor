@@ -15,6 +15,7 @@ interface TickerItem {
   text: string;
   state: string;
   date: string;
+  url: string;
 }
 
 const MAX_ITEMS = 5;
@@ -47,6 +48,8 @@ function toll(row: Row): string {
 }
 
 function sentenceFor(row: Row): string {
+  const summary = String(row.public_summary ?? "").trim();
+  if (summary) return summary;
   const what = String(row.category ?? "").trim() || "Incident";
   const where = place(row);
   const date = formatDayShort(String(row.date_lagos ?? ""));
@@ -65,6 +68,7 @@ function itemFor(row: Row): TickerItem | null {
     text: sentenceFor(row),
     state: canonicalStateName(String(row.state ?? "")),
     date,
+    url: String(row.public_source_url ?? "").trim(),
   };
 }
 
@@ -89,18 +93,35 @@ export function LatestTicker({
 
   const renderItems = (hidden: boolean) => (
     <div className={`ticker-sequence${hidden ? " ticker-echo" : ""}`} aria-hidden={hidden ? "true" : undefined}>
-      {items.map((item) => (
-        <button
-          key={item.key}
-          type="button"
-          className={`ticker-item ticker-${item.tone}`}
-          onClick={() => item.state && onSelectState(item.state)}
-          title={`Open ${item.state || "state"} page`}
-        >
-          <span className={`ticker-status ticker-status-${item.tone}`}>{item.status}</span>
-          <span className="ticker-text">{item.text}</span>
-        </button>
-      ))}
+      {items.map((item) =>
+        item.url ? (
+          <a
+            key={item.key}
+            className={`ticker-item ticker-${item.tone}`}
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open the published source article"
+          >
+            <span className={`ticker-status ticker-status-${item.tone}`}>{item.status}</span>
+            <span className="ticker-text">{item.text}</span>
+            <span className="ticker-ext" aria-hidden="true">
+              ↗
+            </span>
+          </a>
+        ) : (
+          <button
+            key={item.key}
+            type="button"
+            className={`ticker-item ticker-${item.tone}`}
+            onClick={() => item.state && onSelectState(item.state)}
+            title={`Open ${item.state || "state"} page`}
+          >
+            <span className={`ticker-status ticker-status-${item.tone}`}>{item.status}</span>
+            <span className="ticker-text">{item.text}</span>
+          </button>
+        ),
+      )}
     </div>
   );
 
