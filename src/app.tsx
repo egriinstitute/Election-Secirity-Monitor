@@ -18,6 +18,7 @@ import { DATA_NOT_AVAILABLE_TITLE, NEEDS_UPDATE_TITLE } from "./lib/messages";
 import { canonicalStateName, STATE_NAMES, ZONES } from "./lib/geo";
 import { downloadCsv } from "./lib/csvExport";
 import { Notice } from "./components/ui";
+import { LatestTicker } from "./components/LatestTicker";
 import { OverviewPage } from "./pages/Overview";
 import { StatesPage } from "./pages/States";
 import { PatternsPage } from "./pages/Patterns";
@@ -735,6 +736,7 @@ export function App() {
       <Header status={status} onBrandClick={() => navigatePage("overview", route.filters, true)}>
         <PageNav page={route.page} filters={route.filters} explicitSource={route.explicitSource} />
       </Header>
+      <LatestTicker dataset={active} onSelectState={handleSelectState} />
       <FilterBar filters={route.filters} asOf={asOf} onChange={(next) => updateFilters(next)} />
       <main id="main-content" className="content" tabIndex={-1}>
         {active.cacheNotice ? <Notice>{active.cacheNotice}</Notice> : null}
