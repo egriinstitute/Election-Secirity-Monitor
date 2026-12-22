@@ -629,6 +629,16 @@ export function App() {
     }
   };
 
+  const handleTickerSelect = (value: string) => {
+    const state = canonicalStateName(value);
+    if (!STATE_NAMES.includes(state)) return;
+    navigatePage(
+      "media",
+      { ...route.filters, geography: { type: "state", value: state } },
+      true,
+    );
+  };
+
   const handleNavigate = (path: string) => {
     const first = path.replace(/^\/+/, "").split("/")[0] ?? "";
     if (PAGE_KEYS.includes(first as PageKey)) {
@@ -736,7 +746,7 @@ export function App() {
       <Header status={status} onBrandClick={() => navigatePage("overview", route.filters, true)}>
         <PageNav page={route.page} filters={route.filters} explicitSource={route.explicitSource} />
       </Header>
-      <LatestTicker dataset={active} onSelectState={handleSelectState} />
+      <LatestTicker dataset={active} onSelectState={handleTickerSelect} />
       <FilterBar filters={route.filters} asOf={asOf} onChange={(next) => updateFilters(next)} />
       <main id="main-content" className="content" tabIndex={-1}>
         {active.cacheNotice ? <Notice>{active.cacheNotice}</Notice> : null}
