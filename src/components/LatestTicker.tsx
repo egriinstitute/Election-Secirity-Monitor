@@ -28,18 +28,22 @@ function toneFor(deaths: number, categoryGroup: string): TickerTone {
 
 function place(row: Row): string {
   const state = canonicalStateName(String(row.state ?? ""));
+  const zone = String(row.zone ?? "").trim();
   const lga = String(row.lga ?? "").trim();
-  if (!lga || lga.toLowerCase() === "not recorded") return state || "State not recorded";
-  return state ? `${lga}, ${state}` : lga;
+  const base = state || "State not recorded";
+  if (!lga || lga.toLowerCase() === "not recorded") {
+    return zone ? `${base} (${zone})` : base;
+  }
+  return state ? `${lga}, ${state}${zone ? ` (${zone})` : ""}` : lga;
 }
 
 function toll(row: Row): string {
   const deaths = Number(row.confirmed_deaths) || 0;
   const injuries = Number(row.confirmed_injuries) || 0;
-  const parts: string[] = [];
-  if (deaths > 0) parts.push(`${number(deaths)} death${deaths === 1 ? "" : "s"}`);
-  if (injuries > 0) parts.push(`${number(injuries)} injured`);
-  return parts.join(", ");
+  if (deaths > 0 && injuries > 0) return `${number(deaths)} death${deaths === 1 ? "" : "s"}, ${number(injuries)} injured`;
+  if (deaths > 0) return `${number(deaths)} death${deaths === 1 ? "" : "s"} confirmed, no reported injuries`;
+  if (injuries > 0) return `${number(injuries)} injured, no confirmed deaths`;
+  return "no confirmed deaths or injuries";
 }
 
 function sentenceFor(row: Row): string {
