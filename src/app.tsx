@@ -371,7 +371,7 @@ function FilterBar({
             <option value="confirmed">Confirmed only</option>
           </select>
         </label>
-        <button type="button" className="filter-reset link-btn" onClick={() => onChange({ ...DEFAULT_FILTERS })}>
+        <button type="button" className="filter-reset" onClick={() => onChange({ ...DEFAULT_FILTERS })}>
           Reset
         </button>
       </div>
